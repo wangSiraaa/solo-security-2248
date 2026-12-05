@@ -38,14 +38,15 @@ def append_record(kind: str, payload: dict[str, Any], *, case_id: str | None = N
     return record
 
 
-def load_records() -> list[dict[str, Any]]:
-    if not LEDGER_PATH.exists():
+def load_records(ledger_path: str | Path | None = None) -> list[dict[str, Any]]:
+    path = Path(ledger_path) if ledger_path is not None else LEDGER_PATH
+    if not path.exists():
         return []
-    return [json.loads(line) for line in LEDGER_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def verify_chain() -> dict[str, Any]:
-    records = load_records()
+def verify_chain(ledger_path: str | Path | None = None) -> dict[str, Any]:
+    records = load_records(ledger_path)
     previous = "0" * 64
     for record in records:
         expected_prev = record.get("prev_hash")

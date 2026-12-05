@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .cabinet import query_word
-from .ledger import verify_chain
+from .ledger import LEDGER_PATH, verify_chain
 from .server import serve as serve_cabinet
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,8 +19,9 @@ def cmd_demo(_args: argparse.Namespace) -> int:
     return 0 if report["school_acceptance_pass"] else 1
 
 
-def cmd_verify_ledger(_args: argparse.Namespace) -> int:
-    result = verify_chain()
+def cmd_verify_ledger(args: argparse.Namespace) -> int:
+    result = verify_chain(args.ledger)
+    result["ledger"] = str(Path(args.ledger).resolve() if args.ledger else LEDGER_PATH)
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     return 0 if result.get("ok") else 3
 
@@ -76,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     demo.set_defaults(func=cmd_demo)
 
     ledger = sub.add_parser("verify-ledger", help="Verify append-only review hash chain")
+    ledger.add_argument("--ledger", help="Path to a jsonl hash-chain ledger (defaults to the review-desk ledger)")
     ledger.set_defaults(func=cmd_verify_ledger)
 
     cabinet = sub.add_parser("cabinet", help="Query mock receiving cabinets")
